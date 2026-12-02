@@ -1,5 +1,7 @@
 # pnpm v11 は Node.js v22.13+ を必要とするため、node:22-alpine をベースとして使用する。
 # zenika/alpine-chrome:with-puppeteer-xvfb (Alpine 3.19 / Node.js 20) は pnpm v11 に対応していない。
+FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+
 FROM node:26-alpine AS runner
 
 ENV PNPM_HOME="/pnpm"
@@ -32,9 +34,10 @@ RUN apk upgrade --no-cache --available && \
     xvfb && \
   cp /usr/share/zoneinfo/Asia/Tokyo /etc/localtime && \
   echo "Asia/Tokyo" > /etc/timezone && \
-  apk del tzdata && \
-  npm install -g corepack@latest && \
-  corepack enable
+  apk del tzdata
+
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 
 WORKDIR /app
 
