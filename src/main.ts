@@ -167,11 +167,8 @@ async function updateUnsetStatusBooks(
       .getBookPercentageRead(kindleBook)
       .catch(() => null)
     logger.info(`Percentage read: ${percentageRead}`)
-    if (percentageRead === null) {
-      continue
-    }
     // 完全に読んでも100%にならないことがあるので、99%以上で読み終わったとする
-    if (percentageRead < 99) {
+    if (percentageRead === null || percentageRead < 99) {
       continue
     }
 
