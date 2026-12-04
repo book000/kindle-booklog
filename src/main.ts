@@ -49,6 +49,9 @@ interface Config {
   puppeteer?: Record<string, unknown>
 }
 
+// 完全に読んでも 100% にならないことがあるので、99% 以上で読み終わったとする
+const READ_COMPLETE_PERCENTAGE_THRESHOLD = 99
+
 /**
  * Kindle本をもとに新しく追加された本をブクログに登録
  *
@@ -167,8 +170,10 @@ async function updateUnsetStatusBooks(
       .getBookPercentageRead(kindleBook)
       .catch(() => null)
     logger.info(`Percentage read: ${percentageRead}`)
-    // 完全に読んでも100%にならないことがあるので、99%以上で読み終わったとする
-    if (percentageRead === null || percentageRead < 99) {
+    if (
+      percentageRead === null ||
+      percentageRead < READ_COMPLETE_PERCENTAGE_THRESHOLD
+    ) {
       continue
     }
 
@@ -245,8 +250,7 @@ async function updateAllBooks(
     const originType = kindleBook.originType.toLowerCase()
     const resourceType = kindleBook.resourceType.toLowerCase()
 
-    // 完全に読んでも100%にならないことがあるので、99%以上で読み終わったとする
-    if (percentageRead < 99) {
+    if (percentageRead < READ_COMPLETE_PERCENTAGE_THRESHOLD) {
       // 読み終わっていない場合、タグだけ更新
       await booklog.updateBookshelfBook(book.itemId, {
         tags: [originType, resourceType],
