@@ -38,7 +38,7 @@
     "tar-stream": "3.3.0"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.17.18",
+    "@book000/eslint-config": "1.18.14",
     "@types/node": "26.6.11",
     "@types/tar-stream": "3.1.5",
     "eslint": "10.16.0",
