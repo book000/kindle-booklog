@@ -52,7 +52,9 @@ docker compose -f compose-all-update.yaml up -d    # UPDATE_ALL_BOOKS=true で�
 
 ```bash
 pnpm install
-pnpm start    # 実行
+pnpm dev      # 開発用の実行（tsx watch）
+pnpm build    # ビルド（dist/ に出力）
+pnpm start    # ビルド済みの dist/main.js を実行（先に pnpm build が必要）
 pnpm test     # テスト
 pnpm lint     # Prettier + ESLint + tsc
 ```

@@ -73,7 +73,7 @@ do
     fi
   fi
 
-  pnpm start || true
+  node --enable-source-maps dist/main.js || true
 
   # wait 10 minutes
   echo "Restarting in 10 minutes..."

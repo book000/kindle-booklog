@@ -53,7 +53,7 @@ test('X server の準備完了後にアプリを起動する', async () => {
     path.join(os.tmpdir(), 'kindle-booklog-entrypoint-test-')
   )
   const fakeBin = path.join(temporaryDirectory, 'bin')
-  const markerPath = path.join(temporaryDirectory, 'pnpm-started')
+  const markerPath = path.join(temporaryDirectory, 'app-started')
   fs.mkdirSync(fakeBin)
 
   writeExecutable(
@@ -69,9 +69,9 @@ sleep 10
   writeExecutable(path.join(fakeBin, 'x11vnc'), '#!/bin/sh\nsleep 10\n')
   writeExecutable(path.join(fakeBin, 'xdpyinfo'), '#!/bin/sh\nexit 0\n')
   writeExecutable(
-    path.join(fakeBin, 'pnpm'),
+    path.join(fakeBin, 'node'),
     `#!/bin/sh
-touch "${markerPath}"
+echo "$*" > "${markerPath}"
 exit 0
 `
   )
@@ -91,6 +91,11 @@ exit 0
 
   try {
     await waitForFile(markerPath, 2000)
+    await waitForFileContent(
+      markerPath,
+      '--enable-source-maps dist/main.js',
+      2000
+    )
     const elapsedMs = Date.now() - startedAt
     assert.ok(
       elapsedMs >= 250,
@@ -116,7 +121,7 @@ test('X ディスプレイが不健全なら再起動してからアプリを起
     path.join(os.tmpdir(), 'kindle-booklog-entrypoint-test-')
   )
   const fakeBin = path.join(temporaryDirectory, 'bin')
-  const markerPath = path.join(temporaryDirectory, 'pnpm-started')
+  const markerPath = path.join(temporaryDirectory, 'app-started')
   const xvfbCountPath = path.join(temporaryDirectory, 'xvfb-count')
   fs.mkdirSync(fakeBin)
 
@@ -146,9 +151,9 @@ count=0
 `
   )
   writeExecutable(
-    path.join(fakeBin, 'pnpm'),
+    path.join(fakeBin, 'node'),
     `#!/bin/sh
-touch "${markerPath}"
+echo "$*" > "${markerPath}"
 exit 0
 `
   )
@@ -194,7 +199,7 @@ test('再起動してもディスプレイが不健全なままなら、その�
     path.join(os.tmpdir(), 'kindle-booklog-entrypoint-test-')
   )
   const fakeBin = path.join(temporaryDirectory, 'bin')
-  const markerPath = path.join(temporaryDirectory, 'pnpm-started')
+  const markerPath = path.join(temporaryDirectory, 'app-started')
   const xvfbCountPath = path.join(temporaryDirectory, 'xvfb-count')
   fs.mkdirSync(fakeBin)
 
@@ -215,9 +220,9 @@ sleep 10
   // 再起動してもディスプレイは応答しないままにする
   writeExecutable(path.join(fakeBin, 'xdpyinfo'), '#!/bin/sh\nexit 1\n')
   writeExecutable(
-    path.join(fakeBin, 'pnpm'),
+    path.join(fakeBin, 'node'),
     `#!/bin/sh
-touch "${markerPath}"
+echo "$*" > "${markerPath}"
 exit 0
 `
   )
@@ -241,7 +246,7 @@ exit 0
     await delay(2000)
     assert.ok(
       !fs.existsSync(markerPath),
-      'pnpm start must not run while the display stays unhealthy after one restart'
+      'node dist/main.js must not run while the display stays unhealthy after one restart'
     )
     const xvfbLaunchCount = fs.readFileSync(xvfbCountPath, 'utf8').trim()
     assert.equal(

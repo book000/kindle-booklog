@@ -1,11 +1,33 @@
-# pnpm v11 は Node.js v22.13+ を必要とするため、node:22-alpine をベースとして使用する。
-# zenika/alpine-chrome:with-puppeteer-xvfb (Alpine 3.19 / Node.js 20) は pnpm v11 に対応していない。
-FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
-FROM node:26-alpine AS runner
+FROM node:26-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME/bin:$PATH"
+
+COPY --from=pnpm /opt/pnpm /opt/pnpm
+RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
+
+WORKDIR /app
+
+COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
+
+FROM base AS builder
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline
+
+COPY tsconfig.json tsconfig.build.json ./
+COPY src src
+
+RUN pnpm run build
+
+FROM base AS prod-deps
+
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline --prod
+
+FROM node:26-alpine AS runner
 
 # zenika/alpine-chrome:with-puppeteer-xvfb が設定していた Puppeteer 向け環境変数
 ENV CHROME_BIN=/usr/bin/chromium-browser \
@@ -36,19 +58,11 @@ RUN apk upgrade --no-cache --available && \
   echo "Asia/Tokyo" > /etc/timezone && \
   apk del tzdata
 
-COPY --from=pnpm /opt/pnpm /opt/pnpm
-RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
-
 WORKDIR /app
 
-COPY pnpm-lock.yaml package.json pnpm-workspace.yaml ./
-
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm fetch
-
-COPY tsconfig.json ./
-COPY src src
-
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --offline
+COPY --from=prod-deps /app/package.json ./package.json
+COPY --from=prod-deps /app/node_modules ./node_modules
+COPY --from=builder /app/dist ./dist
 
 COPY entrypoint.sh ./
 RUN chmod +x ./entrypoint.sh

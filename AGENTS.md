@@ -19,18 +19,17 @@ Amazon.co.jp で購入した Kindle 作品の ASIN を取得し、[ブクログ]
 
 ```bash
 pnpm install        # 依存関係のインストール（pnpm 以外は preinstall で拒否される）
-pnpm start          # 実行（tsx ./src/main.ts）
-pnpm dev            # ホットリロード実行（tsx watch）
+pnpm build          # ビルド（tsc -p tsconfig.build.json。テストは除外して dist/ に出力）
+pnpm start          # 実行（ビルド済みの dist/main.js を node で実行。先に pnpm build が必要）
+pnpm dev            # ホットリロード実行（tsx watch。TypeScript を直接実行する開発用）
 pnpm test           # node:test（node --import tsx --test src/*.test.ts）
-pnpm lint           # Prettier + ESLint + tsc
+pnpm lint           # Prettier + ESLint + tsc（--noEmit）
 pnpm fix            # Prettier + ESLint の自動修正
-pnpm compile        # ビルド（tsc -p .）
-pnpm compile:test   # 型チェックのみ（tsc --noEmit）
 
 docker compose up -d   # 常駐実行（compose-all-update.yaml は UPDATE_ALL_BOOKS=true の全件更新用）
 ```
 
-Node.js のバージョンは `.node-version`、pnpm のバージョンは `package.json` の `packageManager` で固定している。
+Node.js のバージョンは `.node-version`、pnpm のバージョンは `package.json` の `packageManager` で固定している。`Dockerfile` の pnpm イメージのタグは `packageManager` と同じ版にし、`src/dockerfile.test.ts` が一致を検証する。
 
 ## 構成
 
