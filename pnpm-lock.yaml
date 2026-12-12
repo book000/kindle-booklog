@@ -184,43 +184,44 @@ settings:
 importers:
 
   .:
-    devDependencies:
-      '@book000/eslint-config':
-        specifier: 1.17.18
-        version: 1.17.18(eslint@10.16.0)(typescript@6.0.3)
+    dependencies:
       '@book000/node-utils':
         specifier: 1.27.11
         version: 1.27.11
-      '@types/node':
-        specifier: 26.6.11
-        version: 26.6.11
-      '@types/tar-stream':
-        specifier: 3.1.5
-        version: 3.1.5
       csv-parse:
         specifier: 7.0.3
         version: 7.0.3
-      eslint:
-        specifier: 10.16.0
-        version: 10.16.0
       iconv-lite:
         specifier: 0.7.3
         version: 0.7.3
-      npm-run-all2:
-        specifier: 9.1.0
-        version: 9.1.0
       otplib:
         specifier: 13.6.0
         version: 13.6.0
-      prettier:
-        specifier: 3.10.2
-        version: 3.10.2
       puppeteer-core:
         specifier: npm:rebrowser-puppeteer-core@25.16.0
         version: rebrowser-puppeteer-core@25.16.0
       tar-stream:
         specifier: 3.3.0
         version: 3.3.0(bare-buffer@3.7.4)
+    devDependencies:
+      '@book000/eslint-config':
+        specifier: 1.17.18
+        version: 1.17.18(eslint@10.16.0)(typescript@6.0.3)
+      '@types/node':
+        specifier: 26.6.11
+        version: 26.6.11
+      '@types/tar-stream':
+        specifier: 3.1.5
+        version: 3.1.5
+      eslint:
+        specifier: 10.16.0
+        version: 10.16.0
+      npm-run-all2:
+        specifier: 9.1.0
+        version: 9.1.0
+      prettier:
+        specifier: 3.10.2
+        version: 3.10.2
       tsx:
         specifier: 4.23.15
         version: 4.23.15

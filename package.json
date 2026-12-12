@@ -15,14 +15,13 @@
     "url": "git@github.com:book000/kindle-booklog.git"
   },
   "scripts": {
-    "compile": "tsc -p .",
-    "compile:test": "tsc -p . --noEmit",
+    "build": "tsc -p tsconfig.build.json",
     "clean": "rimraf dist output",
     "lint:prettier": "prettier --check src",
-    "lint:tsc": "tsc",
+    "lint:tsc": "tsc --noEmit --incremental false",
     "fix:prettier": "prettier --write src",
     "preinstall": "npx only-allow pnpm",
-    "start": "tsx ./src/main.ts",
+    "start": "node --enable-source-maps dist/main.js",
     "dev": "tsx watch ./src/main.ts",
     "test": "node --import tsx --test src/*.test.ts",
     "lint": "run-p lint:prettier lint:eslint lint:tsc",
@@ -30,19 +29,21 @@
     "fix": "run-s fix:prettier fix:eslint",
     "fix:eslint": "eslint . -c eslint.config.mjs --fix"
   },
+  "dependencies": {
+    "@book000/node-utils": "1.27.11",
+    "csv-parse": "7.0.3",
+    "iconv-lite": "0.7.3",
+    "otplib": "13.6.0",
+    "puppeteer-core": "npm:rebrowser-puppeteer-core@25.16.0",
+    "tar-stream": "3.3.0"
+  },
   "devDependencies": {
     "@book000/eslint-config": "1.17.18",
-    "@book000/node-utils": "1.27.11",
     "@types/node": "26.6.11",
     "@types/tar-stream": "3.1.5",
-    "csv-parse": "7.0.3",
     "eslint": "10.16.0",
-    "iconv-lite": "0.7.3",
     "npm-run-all2": "9.1.0",
-    "otplib": "13.6.0",
     "prettier": "3.10.2",
-    "puppeteer-core": "npm:rebrowser-puppeteer-core@25.16.0",
-    "tar-stream": "3.3.0",
     "tsx": "4.23.15",
     "typescript": "6.0.3"
   },
