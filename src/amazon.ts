@@ -149,6 +149,10 @@ export default class Amazon {
     if (this.proxyOptions) {
       await authProxy(page, this.proxyOptions)
     }
+    // Amazon のサインインページはパスキー認証を要求する。
+    // Chromium のネイティブダイアログが表示されると入力とクリックがページに届かなくなるため、WebAuthn の仮想環境でダイアログを抑止する
+    const cdpSession = await page.createCDPSession()
+    await cdpSession.send('WebAuthn.enable')
 
     const cookiePath = this.options.cookiePath ?? 'cookie-amazon.json'
     if (!this.options.isIgnoreCookie && fs.existsSync(cookiePath)) {

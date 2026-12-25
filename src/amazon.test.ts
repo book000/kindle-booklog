@@ -141,6 +141,17 @@ class FakeAmazonLoginPage {
     return Promise.resolve()
   }
 
+  public readonly cdpMethods: string[] = []
+
+  public createCDPSession() {
+    return Promise.resolve({
+      send: (method: string) => {
+        this.cdpMethods.push(method)
+        return Promise.resolve()
+      },
+    })
+  }
+
   public evaluate(): Promise<void> {
     return Promise.resolve()
   }
@@ -224,6 +235,16 @@ test('Amazon の MFA 送信まで全 navigation を同期する', async () => {
   })
 
   await assertSynchronizedLogin(page, amazon, 4)
+}).catch((error: unknown) => {
+  throw error
+})
+
+test('Amazon ログインはパスキーのネイティブダイアログを抑止する', async () => {
+  const page = new FakeAmazonLoginPage()
+
+  await withoutLoginDelays(() => createAmazon(page).login())
+
+  assert.deepEqual(page.cdpMethods, ['WebAuthn.enable'])
 }).catch((error: unknown) => {
   throw error
 })
