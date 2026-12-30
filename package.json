@@ -34,7 +34,7 @@
     "csv-parse": "7.0.3",
     "iconv-lite": "0.7.3",
     "otplib": "13.6.0",
-    "puppeteer-core": "npm:rebrowser-puppeteer-core@25.16.0",
+    "puppeteer-core": "npm:rebrowser-puppeteer-core@26.3.0",
     "tar-stream": "3.3.0"
   },
   "devDependencies": {
