@@ -30,7 +30,7 @@
     "fix:eslint": "eslint . -c eslint.config.mjs --fix"
   },
   "dependencies": {
-    "@book000/node-utils": "1.27.38",
+    "@book000/node-utils": "1.27.41",
     "csv-parse": "7.0.3",
     "iconv-lite": "1.1.0",
     "otplib": "13.6.0",
